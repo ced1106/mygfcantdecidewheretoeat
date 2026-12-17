@@ -2,31 +2,37 @@
 
 import { useEffect, useRef, useState } from 'react';
 import RecipeCard from './RecipeCard';
-import type { FoodItemSummary, FoodListResponse } from '@/lib/food';
+import type { FoodItemSummary } from '@/lib/food';
+
+/** A card's data; recommended items also carry a match reason. */
+type FeedItem = FoodItemSummary & { matchReason?: string };
+type FeedPage = { items: FeedItem[]; page: number; hasMore: boolean };
 
 interface HomeFeedProps {
-  initial: FoodListResponse;
+  initial: FeedPage;
   cuisines: string[];
   signedIn: boolean;
+  /** "recommended" ranks with /api/recommendations; "browse" uses /api/food. */
+  mode: 'recommended' | 'browse';
 }
 
 type Status = 'idle' | 'loading' | 'error';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
-function buildUrl(searchQuery: string, activeFilter: string, page: number): string {
+function buildUrl(mode: HomeFeedProps['mode'], searchQuery: string, activeFilter: string, page: number): string {
   const params = new URLSearchParams();
   if (searchQuery.trim()) params.set('q', searchQuery.trim());
   if (activeFilter !== 'All') params.set('cuisine', activeFilter);
   params.set('page', String(page));
-  return `/api/food?${params.toString()}`;
+  return `${mode === 'recommended' ? '/api/recommendations' : '/api/food'}?${params.toString()}`;
 }
 
-export default function HomeFeed({ initial, cuisines, signedIn }: HomeFeedProps) {
+export default function HomeFeed({ initial, cuisines, signedIn, mode }: HomeFeedProps) {
   // State for category buttons and search text
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [items, setItems] = useState<FoodItemSummary[]>(initial.items);
+  const [items, setItems] = useState<FeedItem[]>(initial.items);
   const [page, setPage] = useState(initial.page);
   const [hasMore, setHasMore] = useState(initial.hasMore);
   const [status, setStatus] = useState<Status>('idle');
@@ -45,9 +51,9 @@ export default function HomeFeed({ initial, cuisines, signedIn }: HomeFeedProps)
     const timer = setTimeout(async () => {
       setStatus('loading');
       try {
-        const res = await fetch(buildUrl(searchQuery, activeFilter, 1), { signal: controller.signal });
+        const res = await fetch(buildUrl(mode, searchQuery, activeFilter, 1), { signal: controller.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as FoodListResponse;
+        const data = (await res.json()) as FeedPage;
         setItems(data.items);
         setPage(data.page);
         setHasMore(data.hasMore);
@@ -63,14 +69,14 @@ export default function HomeFeed({ initial, cuisines, signedIn }: HomeFeedProps)
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, activeFilter]);
+  }, [searchQuery, activeFilter, mode]);
 
   async function loadMore(): Promise<void> {
     setStatus('loading');
     try {
-      const res = await fetch(buildUrl(searchQuery, activeFilter, page + 1));
+      const res = await fetch(buildUrl(mode, searchQuery, activeFilter, page + 1));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as FoodListResponse;
+      const data = (await res.json()) as FeedPage;
       setItems((prev) => [...prev, ...data.items]);
       setPage(data.page);
       setHasMore(data.hasMore);
@@ -83,7 +89,10 @@ export default function HomeFeed({ initial, cuisines, signedIn }: HomeFeedProps)
 
   return (
     <div className="py-6">
-      <h2 className="text-3xl font-bold mb-6 text-center">What are you craving?</h2>
+      <h2 className="text-3xl font-bold mb-2 text-center">What are you craving?</h2>
+      <p className="text-sm text-gray-500 text-center mb-6">
+        {mode === 'recommended' ? 'Ranked for you from your tastes, your friends and people like you.' : 'Sign in to get picks ranked for your tastes.'}
+      </p>
 
       {/* Search Bar Input */}
       <div className="max-w-md mx-auto mb-6">
@@ -141,6 +150,7 @@ export default function HomeFeed({ initial, cuisines, signedIn }: HomeFeedProps)
                 cookTimeMins={item.cookTimeMins}
                 priceTier={item.priceTier}
                 neighborhood={item.neighborhood}
+                matchReason={item.matchReason}
               />
             ))}
           </div>
