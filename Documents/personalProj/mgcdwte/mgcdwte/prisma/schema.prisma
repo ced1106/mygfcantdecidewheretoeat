@@ -57,6 +57,7 @@ model User {
   // Relations
   posts        Post[]
   comments     Comment[]
+  postLikes    PostLike[]
   interactions Interaction[]
   collections  Collection[]
 
@@ -148,6 +149,7 @@ model Post {
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   foodItem FoodItem? @relation(fields: [foodItemId], references: [id], onDelete: SetNull)
   comments Comment[]
+  likes    PostLike[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -166,6 +168,19 @@ model Comment {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([postId])
+}
+
+// Likes on social posts. Interaction only covers FoodItems, so post likes live here.
+model PostLike {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
   @@index([postId])
 }
 
