@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { getSocialProof, getViewerState } from "@/lib/interactions";
 import { ItemType, PriceTier, type Prisma } from "@/lib/generated/prisma/client";
 
 /** Shape the UI receives for a card. Dates are omitted so it serializes cleanly. */
@@ -18,6 +19,11 @@ export type FoodItemSummary = {
   priceTier: PriceTier;
   avgRating: number;
   reviewCount: number;
+  /** Viewer-specific; always false for guests. */
+  liked: boolean;
+  saved: boolean;
+  /** e.g. "Saved by 2 friends"; null when there's nothing worth showing. */
+  socialProof: string | null;
 };
 
 export type FoodListResponse = {
@@ -100,10 +106,24 @@ function toTagCase(s: string): string {
   return s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-export async function getFoodItems(query: FoodQuery): Promise<FoodListResponse> {
+type FoodItemRow = Prisma.FoodItemGetPayload<{ select: typeof summarySelect }>;
+
+/** Adds the viewer's like/save state and a social proof line to raw rows. */
+export async function withViewerContext(rows: FoodItemRow[], viewerId: string | null): Promise<FoodItemSummary[]> {
+  const ids = rows.map((r) => r.id);
+  const [state, proof] = await Promise.all([getViewerState(viewerId, ids), getSocialProof(viewerId, ids)]);
+  return rows.map((r) => ({
+    ...r,
+    liked: state.get(r.id)?.liked ?? false,
+    saved: state.get(r.id)?.saved ?? false,
+    socialProof: proof.get(r.id) ?? null,
+  }));
+}
+
+export async function getFoodItems(query: FoodQuery, viewerId: string | null = null): Promise<FoodListResponse> {
   const where = buildWhere(query);
   const skip = (query.page - 1) * query.pageSize;
-  const [items, total] = await prisma.$transaction([
+  const [rows, total] = await prisma.$transaction([
     prisma.foodItem.findMany({
       where,
       select: summarySelect,
@@ -113,6 +133,7 @@ export async function getFoodItems(query: FoodQuery): Promise<FoodListResponse> 
     }),
     prisma.foodItem.count({ where }),
   ]);
+  const items = await withViewerContext(rows, viewerId);
   return {
     items,
     total,
@@ -133,5 +154,6 @@ export async function getCuisines(): Promise<string[]> {
 }
 
 export async function createFoodItem(input: CreateFoodItemInput): Promise<FoodItemSummary> {
-  return prisma.foodItem.create({ data: input, select: summarySelect });
+  const row = await prisma.foodItem.create({ data: input, select: summarySelect });
+  return { ...row, liked: false, saved: false, socialProof: null };
 }

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { requireApiUser } from "@/lib/auth";
+import { getSessionUserId, requireApiUser } from "@/lib/auth";
 import {
   CreateFoodItemSchema,
   FoodQuerySchema,
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest): Promise<Response> {
       { status: 400 },
     );
   }
-  const body: FoodListResponse = await getFoodItems(parsed.data);
+  const body: FoodListResponse = await getFoodItems(parsed.data, await getSessionUserId());
   return Response.json(body);
 }
 
