@@ -16,18 +16,12 @@ import {
   PriceTier,
   type Prisma,
 } from "../lib/generated/prisma/client";
+import { INTERACTION_WEIGHTS } from "../lib/interactions";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is not set");
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
-export const INTERACTION_WEIGHTS: Record<InteractionType, number> = {
-  VIEW: 1,
-  LIKE: 2,
-  SAVE: 3,
-  SHARE: 4,
-  CHECK_IN: 5,
-};
 
 type SeedFoodItem = Prisma.FoodItemCreateInput & { key: string };
 
@@ -54,7 +48,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Wheat noodles", "Garlic", "Chili crisp", "Soy sauce", "Scallions", "Sesame oil", "Sugar"],
     instructions: "Boil noodles until just tender.\nFry minced garlic in sesame oil until golden.\nStir in chili crisp, soy sauce and a pinch of sugar.\nToss noodles in the sauce with a splash of pasta water.\nTop with scallions.",
     avgRating: 4.8,
-    reviewCount: 3,
   }),
   recipe("smashburger", {
     title: "Classic Smashburger",
@@ -67,7 +60,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Ground beef", "American cheese", "Potato buns", "Onion", "Pickles", "Mayonnaise", "Ketchup", "Mustard"],
     instructions: "Mix mayo, ketchup, mustard and chopped pickles for the sauce.\nHeat a cast iron pan until smoking.\nSmash 3 oz beef balls flat with a spatula and season.\nFlip after 2 minutes, add cheese.\nStack on toasted buns with onions and sauce.",
     avgRating: 4.9,
-    reviewCount: 2,
   }),
   recipe("misoSalmon", {
     title: "Miso Glazed Salmon",
@@ -80,7 +72,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Salmon", "White miso", "Mirin", "Honey", "Ginger", "Rice", "Scallions"],
     instructions: "Whisk miso, mirin, honey and grated ginger.\nCoat salmon and marinate 10 minutes.\nBroil 8 to 10 minutes until the glaze caramelizes.\nServe over rice with scallions.",
     avgRating: 4.6,
-    reviewCount: 2,
   }),
   recipe("pastorTacos", {
     title: "Tacos al Pastor",
@@ -93,7 +84,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Pork shoulder", "Achiote paste", "Pineapple", "Corn tortillas", "Onion", "Cilantro", "Guajillo chiles", "Lime"],
     instructions: "Blend achiote, rehydrated guajillos and pineapple juice into a marinade.\nSlice pork thin and marinate.\nSear pork and pineapple in a hot skillet.\nChop and serve in warm tortillas with onion, cilantro and lime.",
     avgRating: 4.7,
-    reviewCount: 2,
   }),
   recipe("chickenTeriyakiBowl", {
     title: "Chicken Teriyaki Rice Bowl",
@@ -106,7 +96,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Chicken thighs", "Soy sauce", "Mirin", "Brown sugar", "Garlic", "Rice", "Broccoli"],
     instructions: "Simmer soy, mirin, sugar and garlic until syrupy.\nSear chicken thighs skin-side down until crisp.\nGlaze with sauce.\nSlice and serve over rice with broccoli.",
     avgRating: 4.5,
-    reviewCount: 1,
   }),
   recipe("veggieRamen", {
     title: "15-Minute Miso Ramen",
@@ -119,7 +108,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Ramen noodles", "White miso", "Vegetable stock", "Mushrooms", "Egg", "Bok choy", "Scallions"],
     instructions: "Soft-boil eggs for 6.5 minutes and chill.\nWhisk miso into hot stock.\nSimmer mushrooms and bok choy for 3 minutes.\nCook noodles, add to broth, top with egg and scallions.",
     avgRating: 4.4,
-    reviewCount: 1,
   }),
   recipe("koreanBeefBowl", {
     title: "Gochujang Beef Bowl",
@@ -132,7 +120,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Ground beef", "Gochujang", "Soy sauce", "Garlic", "Rice", "Cucumber", "Rice vinegar", "Sesame seeds"],
     instructions: "Quick-pickle sliced cucumber in rice vinegar and salt.\nBrown beef with garlic.\nStir in gochujang and soy sauce.\nServe over rice with pickles and sesame seeds.",
     avgRating: 4.7,
-    reviewCount: 1,
   }),
   recipe("thaiBasilChicken", {
     title: "Thai Basil Chicken (Pad Kra Pao)",
@@ -145,7 +132,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Ground chicken", "Thai basil", "Thai chiles", "Garlic", "Oyster sauce", "Fish sauce", "Egg", "Rice"],
     instructions: "Pound garlic and chiles together.\nStir-fry with chicken over high heat.\nSeason with oyster and fish sauce.\nFold in basil off the heat.\nServe on rice with a fried egg.",
     avgRating: 4.8,
-    reviewCount: 1,
   }),
   recipe("chanaMasala", {
     title: "Weeknight Chana Masala",
@@ -158,7 +144,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Chickpeas", "Onion", "Tomato", "Garlic", "Ginger", "Garam masala", "Cumin", "Cilantro"],
     instructions: "Saute onion until deep golden.\nAdd garlic, ginger and spices and bloom for a minute.\nAdd tomatoes and cook down.\nStir in chickpeas and simmer 15 minutes.\nFinish with cilantro.",
     avgRating: 4.6,
-    reviewCount: 1,
   }),
   recipe("greekChickenSalad", {
     title: "Greek Chicken Power Salad",
@@ -171,7 +156,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Chicken breast", "Romaine", "Cucumber", "Tomato", "Red onion", "Kalamata olives", "Feta", "Lemon", "Oregano"],
     instructions: "Marinate chicken in lemon, oregano and olive oil.\nGrill or pan-sear until cooked through.\nChop vegetables.\nToss with vinaigrette, top with sliced chicken and feta.",
     avgRating: 4.3,
-    reviewCount: 1,
   }),
   recipe("cacioEPepe", {
     title: "Cacio e Pepe",
@@ -184,7 +168,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Spaghetti", "Pecorino Romano", "Black pepper"],
     instructions: "Toast cracked pepper in a dry pan.\nCook pasta in less water than usual to keep it starchy.\nMix grated pecorino with a little pasta water into a paste.\nToss pasta, pepper and cheese paste off the heat until creamy.",
     avgRating: 4.5,
-    reviewCount: 1,
   }),
   recipe("chickenBurritoBowl", {
     title: "Chipotle Chicken Burrito Bowl",
@@ -197,7 +180,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Chicken breast", "Chipotle in adobo", "Black beans", "Corn", "Rice", "Lime", "Cilantro", "Avocado"],
     instructions: "Blend chipotle, lime and garlic into a marinade.\nGrill chicken and slice.\nCook rice with lime zest and cilantro.\nAssemble with beans, corn and avocado.",
     avgRating: 4.4,
-    reviewCount: 0,
   }),
   recipe("mushroomRisotto", {
     title: "Creamy Mushroom Risotto",
@@ -210,7 +192,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Arborio rice", "Mushrooms", "Shallot", "White wine", "Vegetable stock", "Parmesan", "Butter"],
     instructions: "Roast mushrooms until browned.\nSweat shallots, toast rice, deglaze with wine.\nAdd hot stock a ladle at a time, stirring.\nFinish with butter, parmesan and mushrooms.",
     avgRating: 4.2,
-    reviewCount: 0,
   }),
   recipe("bbqPulledPork", {
     title: "Slow-Cooker BBQ Pulled Pork",
@@ -223,7 +204,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Pork shoulder", "BBQ sauce", "Brown sugar", "Smoked paprika", "Apple cider vinegar", "Buns", "Coleslaw"],
     instructions: "Rub pork with sugar, paprika and salt.\nSlow-cook 8 hours with vinegar and half the sauce.\nShred and toss with remaining sauce.\nServe on buns with coleslaw.",
     avgRating: 4.6,
-    reviewCount: 0,
   }),
   recipe("tofuStirFry", {
     title: "Crispy Tofu & Veggie Stir-Fry",
@@ -236,7 +216,6 @@ const foodItems: SeedFoodItem[] = [
     ingredients: ["Firm tofu", "Cornstarch", "Snap peas", "Bell pepper", "Ginger", "Soy sauce", "Maple syrup", "Garlic"],
     instructions: "Press and cube tofu, toss in cornstarch.\nPan-fry until crisp on all sides.\nStir-fry vegetables.\nAdd sauce, return tofu, toss to glaze.",
     avgRating: 4.3,
-    reviewCount: 0,
   }),
 
   // ---------- Restaurants (fictional) ----------
@@ -251,7 +230,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "Chinatown",
     priceTier: PriceTier.MODERATE,
     avgRating: 4.7,
-    reviewCount: 3,
   }),
   restaurant("tacoSpot", {
     title: "La Esquina Taqueria",
@@ -264,7 +242,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "East Boston",
     priceTier: PriceTier.BUDGET,
     avgRating: 4.8,
-    reviewCount: 2,
   }),
   restaurant("burgerJoint", {
     title: "Griddle & Bun",
@@ -277,7 +254,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "Back Bay",
     priceTier: PriceTier.BUDGET,
     avgRating: 4.5,
-    reviewCount: 1,
   }),
   restaurant("omakase", {
     title: "Hoshi Omakase",
@@ -290,7 +266,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "South End",
     priceTier: PriceTier.FINE_DINING,
     avgRating: 4.9,
-    reviewCount: 2,
   }),
   restaurant("fusionBistro", {
     title: "Wok & Roll Kitchen",
@@ -303,7 +278,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "Central Square",
     priceTier: PriceTier.MODERATE,
     avgRating: 4.4,
-    reviewCount: 1,
   }),
   restaurant("pastaHouse", {
     title: "Nonna Lucia's",
@@ -316,7 +290,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "North End",
     priceTier: PriceTier.UPSCALE,
     avgRating: 4.6,
-    reviewCount: 2,
   }),
   restaurant("thaiSpot", {
     title: "Baan Siam",
@@ -329,7 +302,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "Allston",
     priceTier: PriceTier.BUDGET,
     avgRating: 4.5,
-    reviewCount: 1,
   }),
   restaurant("curryHouse", {
     title: "Saffron Table",
@@ -342,7 +314,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "Davis Square",
     priceTier: PriceTier.MODERATE,
     avgRating: 4.6,
-    reviewCount: 1,
   }),
   restaurant("mezze", {
     title: "Olive & Ember",
@@ -355,7 +326,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "North End",
     priceTier: PriceTier.MODERATE,
     avgRating: 4.4,
-    reviewCount: 0,
   }),
   restaurant("steakhouse", {
     title: "The Copper Cut",
@@ -368,7 +338,6 @@ const foodItems: SeedFoodItem[] = [
     neighborhood: "Seaport",
     priceTier: PriceTier.FINE_DINING,
     avgRating: 4.7,
-    reviewCount: 1,
   }),
 ];
 
@@ -646,6 +615,12 @@ async function main(): Promise<void> {
         },
       },
     });
+  }
+
+  // reviewCount reflects real check-ins; avgRating stays as the seeded baseline.
+  const postCounts = await prisma.post.groupBy({ by: ["foodItemId"], _count: { _all: true } });
+  for (const { foodItemId, _count } of postCounts) {
+    if (foodItemId) await prisma.foodItem.update({ where: { id: foodItemId }, data: { reviewCount: _count._all } });
   }
 
   console.log("Creating collections...");

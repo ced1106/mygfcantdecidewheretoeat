@@ -7,6 +7,7 @@ import type { FoodItemSummary, FoodListResponse } from '@/lib/food';
 interface HomeFeedProps {
   initial: FoodListResponse;
   cuisines: string[];
+  signedIn: boolean;
 }
 
 type Status = 'idle' | 'loading' | 'error';
@@ -21,7 +22,7 @@ function buildUrl(searchQuery: string, activeFilter: string, page: number): stri
   return `/api/food?${params.toString()}`;
 }
 
-export default function HomeFeed({ initial, cuisines }: HomeFeedProps) {
+export default function HomeFeed({ initial, cuisines, signedIn }: HomeFeedProps) {
   // State for category buttons and search text
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -127,6 +128,11 @@ export default function HomeFeed({ initial, cuisines }: HomeFeedProps) {
             {items.map((item) => (
               <RecipeCard
                 key={item.id}
+                id={item.id}
+                signedIn={signedIn}
+                initialLiked={item.liked}
+                initialSaved={item.saved}
+                socialProof={item.socialProof}
                 title={item.title}
                 imageUrl={item.imageUrl}
                 cuisine={item.cuisine}

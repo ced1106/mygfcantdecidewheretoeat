@@ -11,13 +11,13 @@ export default async function Home() {
   if (user && !user.onboardedAt) redirect('/onboarding');
 
   const [initial, cuisines] = await Promise.all([
-    getFoodItems({ page: 1, pageSize: DEFAULT_PAGE_SIZE }),
+    getFoodItems({ page: 1, pageSize: DEFAULT_PAGE_SIZE }, user?.id ?? null),
     getCuisines(),
   ]);
 
   return (
     <main className="flex-grow max-w-5xl mx-auto w-full px-4 py-8">
-      <HomeFeed initial={initial} cuisines={cuisines} />
+      <HomeFeed initial={initial} cuisines={cuisines} signedIn={user !== null} />
     </main>
   );
 }
