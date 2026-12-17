@@ -1,0 +1,185 @@
+// WhereToEat data model.
+// Prisma 7: the connection URL lives in prisma.config.ts, and the client is
+// generated into lib/generated/prisma (import it via lib/prisma.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ItemType {
+  RECIPE
+  RESTAURANT
+}
+
+enum InteractionType {
+  VIEW
+  LIKE
+  SAVE
+  CHECK_IN
+  SHARE
+}
+
+enum PriceTier {
+  BUDGET      // $
+  MODERATE    // $$
+  UPSCALE     // $$$
+  FINE_DINING // $$$$
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  username         String    @unique
+  name             String?
+  avatarUrl        String?
+  bio              String?
+
+  // Explicit User Preferences (Cold-Start & Content Filtering)
+  favoriteCuisines String[]
+  dietaryTags      String[] // e.g., ["Vegetarian", "Gluten-Free", "Halal"]
+  dislikedItems    String[] // e.g., ["Mushrooms", "Cilantro"]
+  healthGoal       String? // e.g., "HIGH_PROTEIN", "LOW_CALORIE", "COMFORT"
+  maxBudget        PriceTier @default(MODERATE)
+
+  // Relations
+  posts        Post[]
+  comments     Comment[]
+  interactions Interaction[]
+  collections  Collection[]
+
+  // Self-Referencing Social Graph
+  // "followers": Follow rows where this user is being followed.
+  // "following": Follow rows where this user is the follower.
+  followers Follow[] @relation("UserFollowing")
+  following Follow[] @relation("UserFollowers")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Follow {
+  followerId     String
+  followingId    String
+  closenessScore Float    @default(1.0) // Increments as users interact with each other's posts
+  createdAt      DateTime @default(now())
+
+  follower  User @relation("UserFollowers", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("UserFollowing", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model FoodItem {
+  id          String   @id @default(cuid())
+  type        ItemType @default(RECIPE)
+  title       String
+  description String?
+  imageUrl    String?
+  cuisine     String
+  tags        String[] // e.g., ["Spicy", "Quick", "Comforting", "Date Night"]
+
+  // Recipe-specific fields
+  cookTimeMins Int?
+  calories     Int?
+  proteinGrams Int?
+  ingredients  String[]
+  instructions String?  @db.Text
+
+  // Restaurant-specific fields
+  locationName String?
+  address      String?
+  neighborhood String?
+  priceTier    PriceTier @default(MODERATE)
+
+  // Aggregated Metrics
+  avgRating   Float @default(0.0)
+  reviewCount Int   @default(0)
+
+  // Relations
+  interactions Interaction[]
+  posts        Post[]
+  collections  CollectionItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cuisine])
+  @@index([type])
+}
+
+model Interaction {
+  id         String          @id @default(cuid())
+  userId     String
+  foodItemId String
+  type       InteractionType
+  weight     Int // VIEW=1, LIKE=2, SAVE=3, SHARE=4, CHECK_IN=5
+  createdAt  DateTime        @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodItem FoodItem @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, foodItemId, type])
+  @@index([userId])
+  @@index([foodItemId])
+}
+
+model Post {
+  id         String  @id @default(cuid())
+  userId     String
+  foodItemId String?
+  caption    String
+  imageUrl   String
+  rating     Float?
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodItem FoodItem? @relation(fields: [foodItemId], references: [id], onDelete: SetNull)
+  comments Comment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([foodItemId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+}
+
+model Collection {
+  id        String           @id @default(cuid())
+  userId    String
+  name      String // e.g., "Date Night Spots", "Quick Weeknight Dinners"
+  isPublic  Boolean          @default(true)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CollectionItem[]
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+}
+
+model CollectionItem {
+  collectionId String
+  foodItemId   String
+  addedAt      DateTime @default(now())
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  foodItem   FoodItem   @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, foodItemId])
+}
