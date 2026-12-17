@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import CravingAssistantBar from './CravingAssistantBar';
+import DecideForMeModal from './DecideForMeModal';
 import RecipeCard from './RecipeCard';
+import { feedFiltersToSearchParams, type CravingFilters } from '@/lib/craving';
 import type { FoodItemSummary } from '@/lib/food';
 
 /** A card's data; recommended items also carry a match reason. */
@@ -20,10 +23,18 @@ type Status = 'idle' | 'loading' | 'error';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
-function buildUrl(mode: HomeFeedProps['mode'], searchQuery: string, activeFilter: string, page: number): string {
-  const params = new URLSearchParams();
-  if (searchQuery.trim()) params.set('q', searchQuery.trim());
-  if (activeFilter !== 'All') params.set('cuisine', activeFilter);
+function filterParams(searchQuery: string, activeFilter: string, craving: CravingFilters | null): URLSearchParams {
+  return feedFiltersToSearchParams({ ...(craving ?? {}), search: searchQuery.trim() || undefined, cuisine: activeFilter });
+}
+
+function buildUrl(
+  mode: HomeFeedProps['mode'],
+  searchQuery: string,
+  activeFilter: string,
+  page: number,
+  craving: CravingFilters | null,
+): string {
+  const params = filterParams(searchQuery, activeFilter, mode === 'recommended' ? craving : null);
   params.set('page', String(page));
   return `${mode === 'recommended' ? '/api/recommendations' : '/api/food'}?${params.toString()}`;
 }
@@ -36,7 +47,11 @@ export default function HomeFeed({ initial, cuisines, signedIn, mode }: HomeFeed
   const [page, setPage] = useState(initial.page);
   const [hasMore, setHasMore] = useState(initial.hasMore);
   const [status, setStatus] = useState<Status>('idle');
+  const [craving, setCraving] = useState<CravingFilters | null>(null);
+  const [cravingSummary, setCravingSummary] = useState<string | null>(null);
+  const [deciding, setDeciding] = useState(false);
   const isFirstRender = useRef(true);
+  const closeDecide = useCallback(() => setDeciding(false), []);
 
   const categories = ['All', ...cuisines];
 
@@ -51,7 +66,7 @@ export default function HomeFeed({ initial, cuisines, signedIn, mode }: HomeFeed
     const timer = setTimeout(async () => {
       setStatus('loading');
       try {
-        const res = await fetch(buildUrl(mode, searchQuery, activeFilter, 1), { signal: controller.signal });
+        const res = await fetch(buildUrl(mode, searchQuery, activeFilter, 1, craving), { signal: controller.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as FeedPage;
         setItems(data.items);
@@ -69,12 +84,12 @@ export default function HomeFeed({ initial, cuisines, signedIn, mode }: HomeFeed
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, activeFilter, mode]);
+  }, [searchQuery, activeFilter, mode, craving]);
 
   async function loadMore(): Promise<void> {
     setStatus('loading');
     try {
-      const res = await fetch(buildUrl(mode, searchQuery, activeFilter, page + 1));
+      const res = await fetch(buildUrl(mode, searchQuery, activeFilter, page + 1, craving));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as FeedPage;
       setItems((prev) => [...prev, ...data.items]);
@@ -93,6 +108,17 @@ export default function HomeFeed({ initial, cuisines, signedIn, mode }: HomeFeed
       <p className="text-sm text-gray-500 text-center mb-6">
         {mode === 'recommended' ? 'Ranked for you from your tastes, your friends and people like you.' : 'Sign in to get picks ranked for your tastes.'}
       </p>
+
+      {mode === 'recommended' && (
+        <CravingAssistantBar
+          filters={craving}
+          summary={cravingSummary}
+          onChange={(filters, summary) => {
+            setCraving(filters);
+            setCravingSummary(summary);
+          }}
+        />
+      )}
 
       {/* Search Bar Input */}
       <div className="max-w-md mx-auto mb-6">
@@ -121,6 +147,19 @@ export default function HomeFeed({ initial, cuisines, signedIn, mode }: HomeFeed
           </button>
         ))}
       </div>
+
+      {mode === 'recommended' && (
+        <div className="flex justify-center mb-6">
+          <button
+            type="button"
+            onClick={() => setDeciding(true)}
+            className="px-5 py-2.5 rounded-full bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 shadow-sm"
+          >
+            🎯 Can’t Decide? Narrow It Down
+          </button>
+        </div>
+      )}
+      {deciding && <DecideForMeModal query={filterParams(searchQuery, activeFilter, craving).toString()} onClose={closeDecide} />}
 
       {status === 'error' && (
         <div className="text-center mb-4 text-sm text-red-600">
@@ -169,7 +208,7 @@ export default function HomeFeed({ initial, cuisines, signedIn, mode }: HomeFeed
       ) : (
         status !== 'loading' && (
           <div className="text-center py-12 text-gray-400">
-            {searchQuery ? <>No results found matching &quot;{searchQuery}&quot;</> : 'Nothing here yet.'}
+            {searchQuery ? <>No results found matching &quot;{searchQuery}&quot;</> : craving ? 'Nothing matches all of those. Try removing a filter chip.' : 'Nothing here yet.'}
           </div>
         )
       )}

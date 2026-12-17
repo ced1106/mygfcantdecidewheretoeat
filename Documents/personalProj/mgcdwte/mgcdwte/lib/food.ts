@@ -157,3 +157,13 @@ export async function createFoodItem(input: CreateFoodItemInput): Promise<FoodIt
   const row = await prisma.foodItem.create({ data: input, select: summarySelect });
   return { ...row, liked: false, saved: false, socialProof: null };
 }
+
+/** Every cuisine and tag in the catalogue, so the AI parser can only pick real values. */
+export async function getVocabulary(): Promise<{ cuisines: string[]; tags: string[] }> {
+  const [cuisines, rows] = await Promise.all([
+    getCuisines(),
+    prisma.foodItem.findMany({ select: { tags: true } }),
+  ]);
+  const tags = [...new Set(rows.flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b));
+  return { cuisines, tags };
+}
