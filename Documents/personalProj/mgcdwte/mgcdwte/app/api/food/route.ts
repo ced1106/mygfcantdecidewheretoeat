@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { requireApiUser } from "@/lib/auth";
 import {
   CreateFoodItemSchema,
   FoodQuerySchema,
@@ -27,11 +28,11 @@ export async function GET(request: NextRequest): Promise<Response> {
   return Response.json(body);
 }
 
-/**
- * POST /api/food creates a recipe or restaurant.
- * TODO(Step 3): require a signed-in user once Auth.js is wired up.
- */
+/** POST /api/food creates a recipe or restaurant. Requires a signed-in user. */
 export async function POST(request: Request): Promise<Response> {
+  const authResult = await requireApiUser();
+  if ("response" in authResult) return authResult.response;
+
   let json: unknown;
   try {
     json = await request.json();

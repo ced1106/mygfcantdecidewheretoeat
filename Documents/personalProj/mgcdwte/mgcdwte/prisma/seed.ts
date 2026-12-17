@@ -8,6 +8,7 @@
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
+import bcrypt from "bcryptjs";
 import {
   PrismaClient,
   InteractionType,
@@ -371,6 +372,9 @@ const foodItems: SeedFoodItem[] = [
   }),
 ];
 
+/** Demo-only password for every seeded account. Never use seed data in production. */
+const DEMO_PASSWORD = "password123";
+
 type SeedUser = Prisma.UserCreateInput & { key: string };
 
 const users: SeedUser[] = [
@@ -570,6 +574,8 @@ async function main(): Promise<void> {
   await prisma.interaction.deleteMany();
   await prisma.follow.deleteMany();
   await prisma.foodItem.deleteMany();
+  await prisma.account.deleteMany();
+  await prisma.session.deleteMany();
   await prisma.user.deleteMany();
 
   console.log(`Creating ${foodItems.length} food items...`);
@@ -579,10 +585,11 @@ async function main(): Promise<void> {
     itemIds.set(key, created.id);
   }
 
-  console.log(`Creating ${users.length} users...`);
+  console.log(`Creating ${users.length} users (password for all: ${DEMO_PASSWORD})...`);
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const userIds = new Map<string, string>();
   for (const { key, ...data } of users) {
-    const created = await prisma.user.create({ data });
+    const created = await prisma.user.create({ data: { ...data, passwordHash, onboardedAt: new Date() } });
     userIds.set(key, created.id);
   }
 

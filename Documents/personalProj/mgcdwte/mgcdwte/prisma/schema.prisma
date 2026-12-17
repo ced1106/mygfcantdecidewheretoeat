@@ -45,6 +45,14 @@ model User {
   dislikedItems    String[] // e.g., ["Mushrooms", "Cilantro"]
   healthGoal       String? // e.g., "HIGH_PROTEIN", "LOW_CALORIE", "COMFORT"
   maxBudget        PriceTier @default(MODERATE)
+  onboardedAt      DateTime? // Set when the onboarding wizard is completed
+
+  // Auth (Auth.js). emailVerified/image are fields the Auth.js adapter expects.
+  emailVerified    DateTime?
+  image            String? // OAuth profile picture; avatarUrl wins when set
+  passwordHash     String? // Only for email + password sign-in
+  accounts         Account[]
+  sessions         Session[]
 
   // Relations
   posts        Post[]
@@ -182,4 +190,48 @@ model CollectionItem {
   foodItem   FoodItem   @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
 
   @@id([collectionId, foodItemId])
+}
+
+// ---------- Auth.js tables (@auth/prisma-adapter) ----------
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
 }
