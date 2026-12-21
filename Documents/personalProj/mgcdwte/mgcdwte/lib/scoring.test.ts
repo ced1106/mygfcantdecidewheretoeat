@@ -98,7 +98,7 @@ describe("scoring", () => {
     const one = item({ id: "1", title: "One" });
     const many = item({ id: "2", title: "Many" });
     const friendSignals = new Map([
-      ["1", [{ username: "maryella", closeness: 1.5 }]],
+      ["1", [{ username: "jamie", closeness: 1.5 }]],
       ["2", [{ username: "a", closeness: 3 }, { username: "b", closeness: 3 }]],
     ]);
     const results = scoreCandidates([one, many], ctx({ friendSignals }));
