@@ -348,10 +348,10 @@ type SeedUser = Prisma.UserCreateInput & { key: string };
 
 const users: SeedUser[] = [
   {
-    key: "maryella",
-    email: "maryella@example.com",
-    username: "maryella",
-    name: "Mary Ella",
+    key: "jamie",
+    email: "jamie@example.com",
+    username: "jamie",
+    name: "Jamie Lee",
     bio: "Can never decide where to eat. Will always say yes to ramen.",
     favoriteCuisines: ["Japanese", "Asian Fusion", "Italian"],
     dietaryTags: [],
@@ -399,25 +399,25 @@ const users: SeedUser[] = [
 
 // [follower, following, closenessScore]
 const follows: Array<[string, string, number]> = [
-  ["maryella", "connor", 3.0],
-  ["connor", "maryella", 3.0],
-  ["maryella", "priya", 1.5],
+  ["jamie", "connor", 3.0],
+  ["connor", "jamie", 3.0],
+  ["jamie", "priya", 1.5],
   ["connor", "devon", 2.0],
   ["devon", "connor", 1.5],
-  ["priya", "maryella", 1.2],
-  ["devon", "maryella", 1.0],
+  ["priya", "jamie", 1.2],
+  ["devon", "jamie", 1.0],
   ["priya", "devon", 1.0],
 ];
 
 // [user, foodItem, types]
 const interactions: Array<[string, string, InteractionType[]]> = [
-  ["maryella", "ramenBar", ["VIEW", "LIKE", "SAVE", "CHECK_IN"]],
-  ["maryella", "misoSalmon", ["VIEW", "LIKE", "SAVE"]],
-  ["maryella", "garlicNoodles", ["VIEW", "LIKE"]],
-  ["maryella", "omakase", ["VIEW", "SAVE"]],
-  ["maryella", "pastaHouse", ["VIEW", "LIKE", "CHECK_IN"]],
-  ["maryella", "cacioEPepe", ["VIEW", "SAVE"]],
-  ["maryella", "veggieRamen", ["VIEW", "LIKE"]],
+  ["jamie", "ramenBar", ["VIEW", "LIKE", "SAVE", "CHECK_IN"]],
+  ["jamie", "misoSalmon", ["VIEW", "LIKE", "SAVE"]],
+  ["jamie", "garlicNoodles", ["VIEW", "LIKE"]],
+  ["jamie", "omakase", ["VIEW", "SAVE"]],
+  ["jamie", "pastaHouse", ["VIEW", "LIKE", "CHECK_IN"]],
+  ["jamie", "cacioEPepe", ["VIEW", "SAVE"]],
+  ["jamie", "veggieRamen", ["VIEW", "LIKE"]],
 
   ["connor", "pastorTacos", ["VIEW", "LIKE", "SAVE"]],
   ["connor", "tacoSpot", ["VIEW", "LIKE", "CHECK_IN"]],
@@ -455,7 +455,7 @@ type SeedPost = {
 
 const posts: SeedPost[] = [
   {
-    user: "maryella",
+    user: "jamie",
     item: "ramenBar",
     caption: "Spicy miso on a rainy Tuesday. Zero regrets, slightly sweaty.",
     rating: 4.8,
@@ -487,10 +487,10 @@ const posts: SeedPost[] = [
     caption: "Lunch thali is unreal. The dal makhani alone is worth the trip to Davis.",
     rating: 4.7,
     daysAgo: 4,
-    comments: [["maryella", "Saving this for this weekend!"]],
+    comments: [["jamie", "Saving this for this weekend!"]],
   },
   {
-    user: "maryella",
+    user: "jamie",
     item: "pastaHouse",
     caption: "Anniversary dinner. Cacio e pepe was perfect, tiramisu even better.",
     rating: 4.6,
@@ -524,8 +524,8 @@ const posts: SeedPost[] = [
 ];
 
 const collections: Array<{ user: string; name: string; isPublic: boolean; items: string[] }> = [
-  { user: "maryella", name: "Date Night Spots", isPublic: true, items: ["omakase", "pastaHouse", "ramenBar"] },
-  { user: "maryella", name: "Cozy Night In", isPublic: false, items: ["misoSalmon", "cacioEPepe", "veggieRamen"] },
+  { user: "jamie", name: "Date Night Spots", isPublic: true, items: ["omakase", "pastaHouse", "ramenBar"] },
+  { user: "jamie", name: "Cozy Night In", isPublic: false, items: ["misoSalmon", "cacioEPepe", "veggieRamen"] },
   { user: "connor", name: "High Protein Weeknights", isPublic: true, items: ["chickenTeriyakiBowl", "koreanBeefBowl", "chickenBurritoBowl"] },
   { user: "priya", name: "Vegetarian Staples", isPublic: true, items: ["chanaMasala", "tofuStirFry", "garlicNoodles"] },
   { user: "devon", name: "The Burger Quest", isPublic: true, items: ["burgerJoint", "smashburger", "steakhouse"] },

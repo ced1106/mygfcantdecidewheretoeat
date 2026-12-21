@@ -16,7 +16,7 @@ export const CredentialsSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters").max(200),
 });
 
-/** Turn "Mary.Ella+food@x.com" into a free username like "maryella" or "maryella2". */
+/** Turn "Jamie.Lee+food@x.com" into a free username like "jamie.leefood" or "jamie.leefood2". */
 export async function generateUniqueUsername(seed: string): Promise<string> {
   const base =
     seed
